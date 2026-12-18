@@ -1,0 +1,721 @@
+<title>Stray Radar</title>
+<meta name="claude:search" content="Stray Radar is a website and clickable app prototype for rescuing and rehoming urban stray animals. Visitors read the vision, then try a live radar map: report an animal with a pin, photo and urgency, switch to rescuer mode to claim a rescue, and browse a shelter adoption hub. Dark radar-screen look with red, blue and green urgency pins. Similar to a pet-rescue dispatch app or animal welfare crowdsourcing map.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: a dark radar-screen hero, then editorial sections that follow the Spot > Tag > Rescue > Adopt loop,
+   with the working app as a phone-width console beside its instructions. */
+:root{
+  --bg:#F5F7FB; --surface:#FFFFFF; --ink:#0E1626; --muted:#52607A; --line:#DDE4EF;
+  --accent:#0A7DB8; --accent-ink:#FFFFFF; --orange:#C2500A;
+  --crit:#D61F45; --crit-soft:#FDE8ED; --resc:#0A7DB8; --resc-soft:#E1F1FA; --fost:#15803D; --fost-soft:#E0F4E7;
+  --night:#0B1220; --night-2:#121B2E; --night-ink:#EAF0FA; --night-muted:#9AABC8; --night-line:#25344F;
+  --p-crit:#FB4B6B; --p-resc:#38BDF8; --p-fost:#34D399; --p-warn:#FB923C;
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Plus Jakarta Sans',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A101C; --surface:#111A2C; --ink:#E8EEF8; --muted:#97A5BE; --line:#23324D;
+    --accent:#4CC3F5; --accent-ink:#06202F; --orange:#FB923C;
+    --crit:#FF6B87; --crit-soft:#3A1521; --resc:#4CC3F5; --resc-soft:#0F2C3F; --fost:#4ADE80; --fost-soft:#0F2E1D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A101C; --surface:#111A2C; --ink:#E8EEF8; --muted:#97A5BE; --line:#23324D;
+  --accent:#4CC3F5; --accent-ink:#06202F; --orange:#FB923C;
+  --crit:#FF6B87; --crit-soft:#3A1521; --resc:#4CC3F5; --resc-soft:#0F2C3F; --fost:#4ADE80; --fost-soft:#0F2E1D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
+h1,h2,h3{font-family:var(--f-head);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.6rem 1.15rem;border-radius:10px;border:1px solid transparent;font:600 .95rem var(--f-body);cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{border-color:var(--line);background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--night);border-bottom:1px solid var(--night-line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:60px}
+.brand{display:flex;align-items:center;gap:.6rem;color:var(--night-ink);text-decoration:none;font:700 1.05rem var(--f-head)}
+.nav-links{display:flex;align-items:center;gap:1.4rem}
+.nav-links a{color:var(--night-muted);text-decoration:none;font-size:.9rem}
+.nav-links a:hover{color:var(--night-ink)}
+.nav .btn{min-height:38px;padding:.4rem .9rem;background:var(--p-resc);color:#06202F}
+@media(max-width:720px){.nav-links a:not(.btn){display:none}}
+
+/* hero */
+.hero{background:var(--night);color:var(--night-ink);background-image:radial-gradient(rgba(154,171,200,.18) 1px,transparent 1.2px);background-size:26px 26px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding-block:4.5rem 4rem}
+.hero-copy{min-width:0}
+.eyebrow{color:var(--p-resc)}
+.hero h1{font-size:clamp(2.5rem,6vw,4.4rem);font-weight:700;margin:1rem 0 1.25rem;letter-spacing:-.02em}
+.hero p.lead{font-size:1.15rem;color:var(--night-muted);max-width:34rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.hero .btn-primary{background:var(--p-resc);color:#06202F}
+.hero .btn-ghost{border-color:var(--night-line);color:var(--night-ink)}
+.loop{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:2.25rem;color:var(--night-muted)}
+.loop b{color:var(--night-ink);font-weight:500}
+.hero-radar{min-width:0}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;margin-top:1rem;color:var(--night-muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.45rem}
+.legend .c{background:var(--p-crit)}.legend .r{background:var(--p-resc)}.legend .f{background:var(--p-fost)}.legend .u{background:none;border:1.5px solid var(--night-muted)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:2rem;padding-block:3rem}.hero-radar{max-width:420px;margin:0 auto;width:100%}}
+
+/* radar svg */
+.radar{display:block;width:100%;height:auto;touch-action:manipulation}
+.r-bg{fill:var(--night)}
+.r-ring{fill:none;stroke:var(--night-line);stroke-dasharray:3 5}
+.r-ring.edge{stroke:#3A4D70;stroke-dasharray:none;stroke-width:1.5}
+.r-axis{stroke:var(--night-line);stroke-width:1}
+.r-lab{fill:var(--night-muted);font:500 8px var(--f-mono)}
+.r-wedge{fill:rgba(56,189,248,.16)}
+.r-beam{stroke:var(--p-resc);stroke-width:1.6}
+.sweep{animation:sweep 7s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.r-you{fill:var(--p-resc)}.r-youring{fill:none;stroke:var(--p-resc);stroke-width:1.5;opacity:.6}
+.r-resc{fill:none;stroke:var(--night-muted);stroke-width:1.2}
+.pin{cursor:pointer}
+.pin.crit{--c:var(--p-crit)}.pin.resc{--c:var(--p-resc)}.pin.fost{--c:var(--p-fost)}
+.pin .hit{fill:transparent}
+.pin .ring{fill:var(--night);stroke:var(--c);stroke-width:2}
+.pin .dot{fill:var(--c)}
+.pin .pulse{fill:none;stroke:var(--c);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+.pin .selring{fill:none;stroke:#fff;stroke-width:1.5}
+.pin:focus{outline:none}.pin:focus-visible .ring{stroke-width:4}
+@keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+.radar.still .pin{pointer-events:none}
+.r-draft{fill:none;stroke:var(--p-warn);stroke-width:2}
+.r-draftx{stroke:var(--p-warn);stroke-width:1.5}
+.radar.place{cursor:crosshair}
+@media(prefers-reduced-motion:reduce){.sweep,.pin .pulse{animation:none}html{scroll-behavior:auto}}
+
+/* sections */
+section{padding-block:5rem}
+.sec-head{max-width:40rem;margin-bottom:2.5rem}
+.sec-head .mono{color:var(--accent);display:block;margin-bottom:.8rem}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.015em}
+.sec-head p{color:var(--muted);margin-top:1rem;font-size:1.05rem}
+
+/* vision */
+.vision{display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:start}
+.vision-big{font:600 clamp(1.7rem,3.4vw,2.5rem)/1.2 var(--f-head);letter-spacing:-.015em;text-wrap:balance}
+.vision-big em{font-style:normal;color:var(--crit)}
+.vision-copy{margin-top:1.5rem;color:var(--muted);font-size:1.05rem;max-width:34rem}
+.problems{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.problems li{padding:1.3rem 0;border-bottom:1px solid var(--line)}
+.problems h3{font-size:1.15rem;margin-bottom:.35rem}
+.problems p{color:var(--muted)}
+@media(max-width:860px){.vision{grid-template-columns:1fr;gap:2.5rem}}
+
+/* steps */
+.band{background:var(--surface);border-block:1px solid var(--line)}
+.steps4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.steps4 li{position:relative;padding-top:1.6rem;border-top:2px solid var(--line);min-width:0}
+.steps4 li::before{content:"";position:absolute;top:-2px;left:0;width:3.2rem;height:2px;background:var(--accent)}
+.steps4 .n{color:var(--accent);display:block;margin-bottom:.6rem}
+.steps4 h3{font-size:1.5rem;margin-bottom:.5rem}
+.steps4 p{color:var(--muted);font-size:.97rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem}
+.tag{display:inline-flex;align-items:center;gap:.4rem;font:500 .72rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:.25rem .6rem;border-radius:999px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.crit{color:var(--crit);background:var(--crit-soft)}.tag.resc{color:var(--resc);background:var(--resc-soft)}.tag.fost{color:var(--fost);background:var(--fost-soft)}
+@media(max-width:900px){.steps4{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps4{grid-template-columns:1fr}}
+
+/* demo layout */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:4rem;align-items:start}
+.try{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:1rem}
+.try li{display:grid;grid-template-columns:auto 1fr;gap:.9rem}
+.try .k{font:600 .75rem var(--f-mono);color:var(--accent);padding-top:.2rem;white-space:nowrap}
+.try p{color:var(--muted)}
+.try b{color:var(--ink);font-weight:600}
+.note{margin-top:1.75rem;padding:.9rem 1rem;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
+@media(max-width:940px){.demo{grid-template-columns:minmax(0,1fr);gap:2.5rem}.app{margin:0 auto}}
+
+/* app */
+.app{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(10,20,40,.45)}
+.app-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem 1rem;background:var(--night);color:var(--night-ink)}
+.app-top .brand{font-size:.95rem}
+.seg{display:inline-flex;background:var(--night-2);border:1px solid var(--night-line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--night-muted);font:600 .78rem var(--f-body);padding:.4rem .8rem;border-radius:999px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--p-resc);color:#06202F}
+.panel{padding:1rem}
+.stat-line{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.82rem;margin-bottom:.7rem}
+.stat-line b{color:var(--ink)}
+.radar-box{border-radius:18px;overflow:hidden;border:1px solid var(--night-line);background:var(--night)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .8rem var(--f-body);padding:.35rem .8rem;border-radius:999px;cursor:pointer;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.hint{color:var(--muted);font-size:.9rem;padding:.4rem 0}
+.sel{border:1px solid var(--line);border-radius:16px;padding:1rem;margin-bottom:.9rem;background:var(--bg)}
+.sel-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
+.sel h3{font-size:1.15rem}
+.sel p.note-t{margin:.2rem 0 .8rem;font-size:.95rem}
+.sel img{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin-bottom:.8rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;font-size:.82rem;margin:0 0 .9rem}
+.facts dt{color:var(--muted)}.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.gh{margin-bottom:.9rem}
+.gh-top{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.3rem}
+.gh-top b{color:var(--crit)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--crit)}
+ol.stepper{list-style:none;display:flex;gap:.35rem;margin:0 0 1rem;padding:0}
+ol.stepper li{flex:1;font:500 .66rem var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+ol.stepper li::before{content:"";display:block;height:4px;border-radius:2px;background:var(--line);margin-bottom:.4rem}
+ol.stepper li.done::before{background:var(--accent)}
+ol.stepper li.cur{color:var(--ink);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.acts .btn{flex:1 1 auto;min-height:42px;font-size:.88rem}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.row{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:.65rem .75rem;font:inherit;cursor:pointer}
+.row.on{border-color:var(--accent);background:var(--bg)}
+.row-main{min-width:0;font-size:.88rem}
+.row-note{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{font-size:.72rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.dotc{width:10px;height:10px;border-radius:50%}
+.dotc.crit{background:var(--crit)}.dotc.resc{background:var(--resc)}.dotc.fost{background:var(--fost)}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.tabbar button{border:0;background:transparent;color:var(--muted);font:600 .8rem var(--f-body);padding:.8rem .5rem;min-height:52px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.tabbar button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+.tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* report form */
+.fld{margin-top:1.1rem}
+.fld>label,.fld>legend,.fld>.lab{display:block;font:600 .74rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;padding:0}
+fieldset{border:0;padding:0;margin:1.1rem 0 0;min-width:0}
+.loc-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem;font-size:.82rem;color:var(--muted)}
+.loc-row output{font-variant-numeric:tabular-nums;min-width:0}
+.urg{display:grid;gap:.5rem}
+.urg label{display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:.65rem .8rem;cursor:pointer}
+.urg input,.sp input{position:absolute;opacity:0;pointer-events:none}
+.urg label b{font-size:.92rem}
+.urg label span.d{grid-column:2;color:var(--muted);font-size:.8rem}
+.urg label::before{content:"";grid-row:1/3;width:12px;height:12px;border-radius:50%}
+.urg .u-crit::before{background:var(--crit)}.urg .u-resc::before{background:var(--resc)}.urg .u-fost::before{background:var(--fost)}
+.urg input:checked+b,.urg label:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.urg label:has(input:focus-visible),.sp label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sp{display:flex;gap:.4rem}
+.sp label{border:1.5px solid var(--line);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600;cursor:pointer;min-height:36px;display:inline-flex;align-items:center}
+.sp label:has(input:checked){background:var(--ink);color:var(--surface);border-color:var(--ink)}
+textarea{width:100%;min-height:76px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:.92rem;padding:.65rem .8rem}
+.file{display:flex;align-items:center;gap:.8rem}
+.file input{font-size:.82rem;max-width:100%;min-width:0;color:var(--muted)}
+.file img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.send{width:100%;margin-top:1.3rem}
+
+/* adopt */
+.cards{display:grid;gap:.8rem;margin-top:.2rem}
+.pet{border:1px solid var(--line);border-radius:16px;padding:.9rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.9rem}
+.av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:700 1.3rem var(--f-head);color:#fff}
+.pet h3{font-size:1.05rem;display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline}
+.pet h3 small{font:400 .78rem var(--f-body);color:var(--muted)}
+.pet p{font-size:.86rem;color:var(--muted);margin:.25rem 0 .55rem}
+.badges{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.badge{font:500 .68rem var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:.2rem .5rem;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:var(--fost);background:var(--fost-soft);border-color:transparent}
+.badge.warn{color:var(--orange);border-color:var(--orange);background:transparent}
+.pet .acts .btn{min-height:38px}
+.chk{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted);margin:.2rem 0 .9rem}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.cap{margin:.1rem 0 .7rem}
+.cap-top{display:flex;justify-content:space-between;gap:.5rem;font-size:.78rem;color:var(--muted);margin-bottom:.3rem;font-variant-numeric:tabular-nums}
+.cap .bar i{background:var(--accent)}
+.cap .bar i.full{background:var(--orange)}
+
+/* personas + impact */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.cols3>div{padding:0 2rem;border-left:1px solid var(--line);min-width:0}
+.cols3>div:first-child{padding-left:0;border-left:0}
+.cols3 .mono{color:var(--accent)}
+.cols3 h3{font-size:1.4rem;margin:.6rem 0 .2rem}
+.cols3 .who{color:var(--muted);font-size:.9rem;margin-bottom:.8rem}
+.cols3 p{color:var(--muted)}
+@media(max-width:800px){.cols3{grid-template-columns:1fr;gap:2rem}.cols3>div{padding:0;border-left:0;border-top:1px solid var(--line);padding-top:1.5rem}.cols3>div:first-child{border-top:0;padding-top:0}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-bottom:3.5rem}
+.stats b{display:block;font:700 clamp(2.4rem,5vw,3.6rem)/1 var(--f-head);color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats span{display:block;margin-top:.6rem;color:var(--muted);max-width:18rem}
+@media(max-width:700px){.stats{grid-template-columns:1fr;gap:1.5rem}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+@media(max-width:800px){.two{grid-template-columns:1fr;gap:2rem}}
+.two h3{font-size:1.2rem;margin-bottom:1rem}
+.plain{list-style:none;margin:0;padding:0}
+.plain li{padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted)}
+.plain li b{color:var(--ink);font-weight:600}
+.sdg b{display:inline-block;min-width:4.6rem;font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+
+/* footer + toast */
+footer{background:var(--night);color:var(--night-muted);padding-block:3rem}
+footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+footer b{color:var(--night-ink);font-weight:600}
+footer .big{font:700 1.4rem var(--f-head);color:var(--night-ink);margin-bottom:.6rem}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:min(92vw,420px);background:var(--night);color:var(--night-ink);border:1px solid var(--night-line);padding:.8rem 1.1rem;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Stray Radar home">
+      <svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12" fill="#0B1220" stroke="#38BDF8" stroke-width="1.5"/><circle r="6" fill="none" stroke="#38BDF8" stroke-opacity=".6"/><path d="M0 0 L12 0 A12 12 0 0 0 6 -10.4Z" fill="#38BDF8" fill-opacity=".35"/><circle r="2" fill="#38BDF8"/></svg>
+      Stray Radar
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#vision">Vision</a><a href="#how">How it works</a><a href="#who">Who it serves</a><a href="#impact">Impact</a>
+      <a class="btn" href="#app">Try the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" style="padding:0">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="mono eyebrow">Spot · Tag · Rescue · Adopt</span>
+      <h1>Every stray deserves to be found.</h1>
+      <p class="lead">Stray Radar puts an injured animal on a live map in under a minute, alerts the nearest verified rescuer, and shows shelter animals to the people ready to adopt them.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#app">Try the app</a>
+        <a class="btn btn-ghost" href="#vision">Read the vision</a>
+      </div>
+      <div class="loop mono"><b>No collars</b><b>No hardware</b><b>Just a phone</b></div>
+    </div>
+    <div class="hero-radar">
+      <div class="radar-box"><svg id="heroRadar" class="radar still" viewBox="-170 -170 340 340" role="img" aria-label="Radar showing one critical, two rescue and one foster alert around a user"></svg></div>
+      <div class="legend mono"><span><i class="c"></i>Critical</span><span><i class="r"></i>Rescue</span><span><i class="f"></i>Foster</span><span><i class="u"></i>Rescuer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <div class="wrap vision">
+    <div>
+      <span class="mono" style="color:var(--accent)">The vision</span>
+      <p class="vision-big" style="margin-top:.8rem">A city where no stray goes unseen, and <em>the first hour</em> belongs to the animal.</p>
+      <p class="vision-copy">Today a stranger sees an injured dog, forwards a WhatsApp message with no location, calls a helpline that does not pick up, and walks away feeling helpless. Meanwhile shelters are full and the people who would adopt never see the animals waiting. Stray Radar turns that empathy into one fast, coordinated action: a pin with exact GPS, a photo and an urgency colour, sent to rescuers who are already nearby.</p>
+    </div>
+    <ul class="problems">
+      <li><h3>Unreported accidents</h3><p>Injured road strays die because reports are slow and scattered across calls and chat groups.</p></li>
+      <li><h3>Shelter isolation</h3><p>Overcrowded NGOs stay invisible to citizens ready to adopt or foster.</p></li>
+      <li><h3>Lost golden hour</h3><p>Without a live pin, rescuers spend the time that decides survival just locating the animal.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="how" class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="mono">How it works</span><h2>Four actions from the street to a new home</h2></div>
+    <ol class="steps4">
+      <li><span class="mono n">Step 1</span><h3>Spot</h3><p>See an animal in trouble. The app locks your exact GPS position and opens the camera. Reporting takes three taps.</p></li>
+      <li><span class="mono n">Step 2</span><h3>Tag</h3><p>Pick an urgency. Reports within 50 m of an open alert merge into one, so volunteers do not make duplicate trips.</p>
+        <div class="tags"><span class="tag crit">Critical</span><span class="tag resc">Rescue</span><span class="tag fost">Foster</span></div></li>
+      <li><span class="mono n">Step 3</span><h3>Rescue</h3><p>Verified rescuers within 5 km get an alert, claim the pin so nobody doubles up, and navigate straight to the animal. The reporter watches progress live. Each pin also shows the nearest vet, with 24-hour clinics first for critical cases.</p></li>
+      <li><span class="mono n">Step 4</span><h3>Adopt</h3><p>Shelter animals appear on the same map with verified vaccination records, so a rescue can end in an adoption or a foster home. Shelters show live capacity and what they need most.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="app">
+  <div class="wrap demo">
+    <div>
+      <div class="sec-head" style="margin-bottom:0"><span class="mono">The prototype</span><h2>Use it right here</h2>
+        <p>Everything runs in your browser with demo data around a sample neighbourhood. The radar covers 5 km, the same range rescuers are alerted in.</p></div>
+      <ul class="try">
+        <li><span class="k">REPORT</span><p><b>File an alert.</b> Open the Report tab, tap the radar to drop a pin, choose an urgency and send. Tap right beside an existing pin to see duplicate merging.</p></li>
+        <li><span class="k">RESCUE</span><p><b>Switch to Rescuer.</b> Use the toggle at the top of the app, open a pin on the radar and claim it. The status moves from Alert sent to Rescued.</p></li>
+        <li><span class="k">ADOPT</span><p><b>Browse the hub.</b> Filter shelter animals by species and vaccination, then request to adopt or foster.</p></li>
+        <li><span class="k">CARE</span><p><b>Find a vet or shelter.</b> The Care tab lists nearby clinics with hours and services, and shelters with bed capacity and urgent needs.</p></li>
+      </ul>
+      <p class="note">Demo data. Pins, shelters and animals are examples. The GPS button places the pin at the demo position because browsers block location inside this page.</p>
+    </div>
+
+    <div class="app" aria-label="Stray Radar app prototype">
+      <div class="app-top">
+        <span class="brand"><svg width="22" height="22" viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12" fill="#0B1220" stroke="#38BDF8" stroke-width="1.5"/><circle r="2.5" fill="#38BDF8"/></svg>Stray Radar</span>
+        <div class="seg" role="group" aria-label="Role">
+          <button type="button" data-role="citizen" aria-pressed="true">Citizen</button>
+          <button type="button" data-role="rescuer" aria-pressed="false">Rescuer</button>
+        </div>
+      </div>
+
+      <div id="tab-radar" class="panel" role="tabpanel">
+        <div class="stat-line"><span id="statA"></span><span id="statB"></span></div>
+        <div class="radar-box"><svg id="radar" class="radar" viewBox="-170 -170 340 340" role="group" aria-label="Live radar of stray alerts within 5 kilometres"></svg></div>
+        <div class="chips" id="filters" role="group" aria-label="Filter by urgency">
+          <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-f="critical" aria-pressed="false">Critical</button>
+          <button type="button" class="chip" data-f="rescue" aria-pressed="false">Rescue</button>
+          <button type="button" class="chip" data-f="foster" aria-pressed="false">Foster</button>
+        </div>
+        <div id="selected" aria-live="polite"></div>
+        <ul class="list" id="list"></ul>
+      </div>
+
+      <div id="tab-report" class="panel" role="tabpanel" hidden>
+        <div class="fld" style="margin-top:0">
+          <span class="lab">1 · Where is the animal?</span>
+          <div class="radar-box"><svg id="placeMap" class="radar place still" viewBox="-170 -170 340 340" role="img" aria-label="Tap the radar to drop a pin"></svg></div>
+          <div class="loc-row"><output id="locOut" for="gps">No location yet. Tap the radar.</output><button type="button" class="btn btn-ghost" id="gps" style="min-height:38px;padding:.3rem .8rem;font-size:.82rem">Lock my GPS</button></div>
+        </div>
+        <fieldset><legend class="lab" style="font:600 .74rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;padding:0">2 · How urgent?</legend>
+          <div class="urg">
+            <label class="u-crit"><input type="radio" name="urg" value="critical"><b>Critical</b><span class="d">Injured or in danger right now</span></label>
+            <label class="u-resc"><input type="radio" name="urg" value="rescue"><b>Rescue</b><span class="d">Needs a pickup, not in immediate danger</span></label>
+            <label class="u-fost"><input type="radio" name="urg" value="foster"><b>Foster</b><span class="d">Safe, but needs a temporary home</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend class="lab" style="font:600 .74rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;padding:0">Animal</legend>
+          <div class="sp"><label><input type="radio" name="sp" value="Dog" checked>Dog</label><label><input type="radio" name="sp" value="Cat">Cat</label><label><input type="radio" name="sp" value="Other">Other</label></div>
+        </fieldset>
+        <div class="fld"><label for="photo">Photo (helps rescuers verify)</label>
+          <div class="file"><input type="file" id="photo" accept="image/*"><img id="photoPrev" alt="Photo preview" hidden></div></div>
+        <div class="fld"><label for="note">What did you see?</label><textarea id="note" maxlength="240" placeholder="Injury, behaviour, landmarks nearby"></textarea></div>
+        <button type="button" class="btn btn-primary send" id="send">Send alert</button>
+      </div>
+
+      <div id="tab-adopt" class="panel" role="tabpanel" hidden>
+        <div class="chips" id="petFilters" role="group" aria-label="Filter animals">
+          <button type="button" class="chip" data-s="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-s="Dog" aria-pressed="false">Dogs</button>
+          <button type="button" class="chip" data-s="Cat" aria-pressed="false">Cats</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="vaxOnly"> Vaccinated only</label>
+        <div class="cards" id="pets"></div>
+      </div>
+
+      <div id="tab-care" class="panel" role="tabpanel" hidden>
+        <div class="chips" id="careFilters" role="group" aria-label="Filter places">
+          <button type="button" class="chip" data-k="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-k="vet" aria-pressed="false">Vets</button>
+          <button type="button" class="chip" data-k="shelter" aria-pressed="false">Shelters</button>
+        </div>
+        <div class="cards" id="care"></div>
+      </div>
+
+      <div class="tabbar" role="tablist" aria-label="App sections">
+        <button type="button" role="tab" data-tab="radar" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 6"/></svg>Radar</button>
+        <button type="button" role="tab" data-tab="report" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><path d="M12 7v5M9.5 9.5h5"/></svg>Report</button>
+        <button type="button" role="tab" data-tab="adopt" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>Adopt</button>
+        <button type="button" role="tab" data-tab="care" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Care</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="who" class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="mono">Who it serves</span><h2>Three people, one shared map</h2></div>
+    <div class="cols3">
+      <div><span class="mono">Core value: speed</span><h3>Aarav</h3><p class="who">26 · Independent rescuer</p><p>Needs real-time GPS alerts and injury photos to get medical help to an animal inside the golden hour.</p></div>
+      <div><span class="mono">Core value: trust</span><h3>Priya</h3><p class="who">30 · Potential adopter</p><p>Wants to browse nearby shelter animals with verified vaccination records and send a direct request.</p></div>
+      <div><span class="mono">Core value: reach</span><h3>Kavitha</h3><p class="who">42 · NGO shelter manager</p><p>Needs digital reach to show the animals in her care, recruit volunteers and attract donors.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="sec-head"><span class="mono">Impact</span><h2>What our interviews and tests told us</h2></div>
+    <div class="stats">
+      <div><b>30–60 min</b><span>Lost verifying a location inside WhatsApp rescue groups, according to users we interviewed.</span></div>
+      <div><b>&lt; 60 s</b><span>Target time for a citizen to file a geotagged, photo-backed report.</span></div>
+      <div><b>85%+</b><span>Of interviewed citizens and shelter managers said they would use the app once launched.</span></div>
+    </div>
+    <div class="two">
+      <div><h3>Next on the roadmap</h3>
+        <ul class="plain">
+          <li><b>Offline resilience.</b> Queue photos without signal and fall back to an SMS with coordinates.</li>
+          <li><b>Trust score.</b> Photo verification and reporter reputation to filter false alerts.</li>
+          <li><b>Municipal dashboard.</b> Stray hotspot heatmaps to guide sterilisation drives and vet partners.</li>
+          <li><b>Foster matching.</b> Ease shelter capacity strain by pairing fosters with animals nearby.</li>
+        </ul>
+        <p class="hint" style="margin-top:1rem">Planned build: React progressive web app, Node.js REST API, GeoJSON spatial index and Firebase cloud alerts. This page is the front-end prototype.</p>
+      </div>
+      <div><h3>UN Sustainable Development Goals</h3>
+        <ul class="plain sdg">
+          <li><b>SDG 3</b> Good health and well-being, through rabies and zoonotic disease control.</li>
+          <li><b>SDG 11</b> Sustainable cities and communities, with humane, safer streets.</li>
+          <li><b>SDG 15</b> Life on land, by protecting urban animal life.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p class="big">Stray Radar</p><p>Every stray deserves to be found.</p></div>
+    <div><p><b>BMS Institute of Technology and Management</b><br>Innovation and Design Thinking · 1BIDTL108</p>
+      <p style="margin-top:.8rem"><b>Team</b> Shreyashi Anand, Zoya Nazneen, Smriti Sao<br><b>Project guide</b> Prof. Tanya Chandra, Dept. of CSE</p></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var BASE={lat:13.1347,lng:77.5686}, R=5, S=30;
+var SEV={critical:{label:'Critical',rank:0,c:'crit'},rescue:{label:'Rescue',rank:1,c:'resc'},foster:{label:'Foster',rank:2,c:'fost'}};
+var STEPS=['Alert sent','Claimed','On the way','Rescued'];
+var mins=function(m){return Date.now()-m*60000};
+var incidents=[
+ {id:1,x:0.9,y:1.3,u:'critical',species:'Dog',note:'Limping after a bike collision near the flyover. Still moving, bleeding from the hind leg.',status:0,reports:3,t:mins(22),photo:null,by:null,confirmed:false},
+ {id:2,x:-1.8,y:0.4,u:'rescue',species:'Cat',note:'Kitten stuck behind a parked car outside the bakery, no mother in sight.',status:1,reports:1,t:mins(47),photo:null,by:'Rescuer #12',confirmed:false},
+ {id:3,x:2.4,y:-1.6,u:'foster',species:'Dog',note:'Mother dog with four pups under a bus shelter. Needs a foster home before the rains.',status:0,reports:2,t:mins(130),photo:null,by:null,confirmed:false},
+ {id:4,x:-0.6,y:-2.7,u:'critical',species:'Dog',note:'Hit by a scooter, lying on the service road and not getting up.',status:2,reports:4,t:mins(31),photo:null,by:'Rescuer #07',confirmed:false},
+ {id:5,x:3.3,y:2.2,u:'rescue',species:'Cat',note:'Cat with an infected eye near the lake gate.',status:0,reports:1,t:mins(65),photo:null,by:null,confirmed:false},
+ {id:6,x:-3.1,y:-0.9,u:'rescue',species:'Dog',note:'Puppy chased from a market stall, shaking and very thin.',status:3,reports:2,t:mins(210),photo:null,by:'Rescuer #12',confirmed:false}
+];
+var rescuers=[{x:1.1,y:0.6},{x:-1.2,y:1.8},{x:2.0,y:-0.7},{x:-2.2,y:-1.5},{x:0.3,y:-1.9},{x:3.0,y:1.0}];
+var animals=[
+ {id:'a1',name:'Mango',sp:'Dog',age:'2 yrs',sex:'Male',shelter:'Paws Haven',km:1.2,vax:['Rabies','DHPP'],ster:true,note:'Gentle with kids and walks well on a leash.',col:'#0A7DB8'},
+ {id:'a2',name:'Biscuit',sp:'Cat',age:'8 months',sex:'Female',shelter:'Whisker Lane Rescue',km:2.8,vax:['FVRCP'],ster:false,note:'Playful, litter trained, good with other cats.',col:'#B4540A'},
+ {id:'a3',name:'Tara',sp:'Dog',age:'4 yrs',sex:'Female',shelter:'Paws Haven',km:1.2,vax:['Rabies','DHPP','Kennel cough'],ster:true,note:'Calm and quiet, a good fit for an apartment.',col:'#15803D'},
+ {id:'a4',name:'Chhotu',sp:'Dog',age:'5 months',sex:'Male',shelter:'Second Chance Trust',km:4.1,vax:[],ster:false,fosterOnly:true,note:'Rescued last week. Vaccination is due, so he needs a foster home first.',col:'#7C3AED'},
+ {id:'a5',name:'Lily',sp:'Cat',age:'3 yrs',sex:'Female',shelter:'Whisker Lane Rescue',km:2.8,vax:['Rabies','FVRCP'],ster:true,note:'Shy at first, affectionate once settled.',col:'#BE185D'},
+ {id:'a6',name:'Rocky',sp:'Dog',age:'1 yr',sex:'Male',shelter:'Second Chance Trust',km:4.1,vax:['Rabies'],ster:true,note:'High energy and loves fetch. Needs daily runs.',col:'#0F766E'}
+];
+var state={role:'citizen',tab:'radar',filter:'all',sel:null,petSp:'all',vaxOnly:false,reqs:{},care:'all'};
+var draft={loc:null,photo:null};
+
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dist(i){return Math.hypot(i.x,i.y)}
+function bearing(x,y){var a=(Math.atan2(x,y)*180/Math.PI+360)%360;return ['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8]}
+function coords(x,y){var lat=BASE.lat+y/111;return {lat:lat,lng:BASE.lng+x/(111*Math.cos(lat*Math.PI/180))}}
+function fmtKm(k){return k<1?Math.round(k*1000)+' m':k.toFixed(1)+' km'}
+function ago(t){var m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'}
+var toastT;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},3600)}
+function active(){return incidents.filter(function(i){return i.status<3})}
+
+/* ---------- radar drawing ---------- */
+function radarMarkup(o){
+  var h='<circle r="160" class="r-bg"/>';
+  [1,2.5,5].forEach(function(k){h+='<circle r="'+k*S+'" class="r-ring'+(k===5?' edge':'')+'"/>'});
+  h+='<line x1="-150" x2="150" class="r-axis"/><line y1="-150" y2="150" class="r-axis"/>';
+  [[1,'1 km'],[2.5,'2.5 km'],[5,'5 km']].forEach(function(k){h+='<text x="4" y="'+(-k[0]*S+10)+'" class="r-lab">'+k[1]+'</text>'});
+  h+='<g class="sweep"><path d="M0 0 L150 0 A150 150 0 0 0 75 -129.9Z" class="r-wedge"/><line x2="150" class="r-beam"/></g>';
+  rescuers.forEach(function(r){h+='<circle cx="'+r.x*S+'" cy="'+-r.y*S+'" r="3" class="r-resc"/>'});
+  active().forEach(function(i){
+    var c=SEV[i.u].c, sel=o.sel===i.id;
+    var a=o.interactive?' tabindex="0" role="button" aria-label="'+SEV[i.u].label+' alert, '+esc(i.species)+', '+fmtKm(dist(i))+' '+bearing(i.x,i.y)+'"':'';
+    h+='<g class="pin '+c+'" data-id="'+i.id+'" transform="translate('+i.x*S+' '+-i.y*S+')"'+a+'><circle r="16" class="hit"/>'+(i.u==='critical'?'<circle r="9" class="pulse"/>':'')+'<circle r="9" class="ring"/><circle r="4.5" class="dot"/>'+(sel?'<circle r="14" class="selring"/>':'')+'</g>';
+  });
+  if(o.draft){var dx=o.draft.x*S,dy=-o.draft.y*S;h+='<g transform="translate('+dx+' '+dy+')"><circle r="8" class="r-draft" stroke-dasharray="3 3"/><line x1="-13" x2="-5" class="r-draftx"/><line x1="5" x2="13" class="r-draftx"/><line y1="-13" y2="-5" class="r-draftx"/><line y1="5" y2="13" class="r-draftx"/></g>'}
+  h+='<circle r="9" class="r-youring"/><circle r="4" class="r-you"/><text x="8" y="14" class="r-lab" style="fill:#EAF0FA">You</text>';
+  return h;
+}
+function drawRadars(){
+  $('#heroRadar').innerHTML=radarMarkup({});
+  $('#radar').innerHTML=radarMarkup({sel:state.sel,interactive:true});
+  $('#placeMap').innerHTML=radarMarkup({draft:draft.loc});
+}
+
+/* ---------- radar tab ---------- */
+function renderStats(){
+  var a=active();
+  $('#statA').innerHTML='<b>'+a.length+'</b> open alerts within 5 km';
+  $('#statB').innerHTML='<b>'+rescuers.length+'</b> rescuers online';
+}
+function renderSelected(){
+  var el=$('#selected'), i=incidents.find(function(x){return x.id===state.sel});
+  if(!i){el.innerHTML='<p class="hint">Tap a pin on the radar or a row below to open the report.</p>';return}
+  var c=coords(i.x,i.y), elapsed=(Date.now()-i.t)/60000, h='';
+  var s=SEV[i.u], nv=nearestVet(i);
+  h+='<div class="sel"><div class="sel-head"><h3>'+esc(i.species)+' · '+s.label+'</h3><span class="tag '+s.c+'">'+(i.status>=3?'Rescued':STEPS[i.status])+'</span></div>';
+  if(i.photo)h+='<img src="'+i.photo+'" alt="Photo of the reported animal">';
+  h+='<p class="note-t">'+esc(i.note)+'</p>';
+  if(i.u==='critical'&&i.status<3){var left=Math.max(0,60-elapsed);h+='<div class="gh"><div class="gh-top"><span>Golden hour</span><b>'+(left>0?Math.round(left)+' min left':'Window passed')+'</b></div><div class="bar"><i style="width:'+Math.min(100,elapsed/60*100)+'%"></i></div></div>'}
+  h+='<ol class="stepper">'+STEPS.map(function(n,k){return '<li class="'+(k<i.status?'done':'')+(k===i.status?' cur':'')+(i.status>=3?' done':'')+'">'+n+'</li>'}).join('')+'</ol>';
+  h+='<dl class="facts"><dt>Distance</dt><dd>'+fmtKm(dist(i))+' '+bearing(i.x,i.y)+'</dd><dt>Position</dt><dd>'+c.lat.toFixed(5)+'° N, '+c.lng.toFixed(5)+'° E</dd><dt>Reported</dt><dd>'+ago(i.t)+'</dd><dt>Confirmations</dt><dd>'+i.reports+(i.reports>1?' people':' person')+'</dd>'+(i.by?'<dt>Rescuer</dt><dd>'+esc(i.by)+'</dd>':'')+(nv?'<dt>Nearest vet</dt><dd>'+esc(nv.p.name)+'<br>'+fmtKm(nv.d)+' from the animal'+(nv.p.open24?' · 24x7':'')+'</dd>':'')+'</dl>';
+  h+='<div class="acts">';
+  if(i.status<3){
+    if(state.role==='rescuer'){
+      var mine=i.by==='You (verified)';
+      if(i.status===0||mine){h+='<button type="button" class="btn btn-primary" data-act="advance">'+['Claim this rescue','Mark on the way','Mark rescued'][i.status]+'</button>'}
+      else{h+='<button type="button" class="btn btn-ghost" disabled>Claimed by '+esc(i.by)+'</button>'}
+    }else{
+      h+='<button type="button" class="btn btn-primary" data-act="confirm"'+(i.confirmed?' disabled':'')+'>'+(i.confirmed?'You confirmed this':'I see it too')+'</button>';
+    }
+    h+='<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+c.lat.toFixed(6)+','+c.lng.toFixed(6)+'">Open in Maps</a>';
+  }
+  h+='</div></div>';
+  el.innerHTML=h;
+}
+function renderList(){
+  var arr=incidents.filter(function(i){return state.filter==='all'||i.u===state.filter});
+  arr.sort(function(a,b){
+    var ra=a.status>=3, rb=b.status>=3; if(ra!==rb)return ra?1:-1;
+    if(state.role==='rescuer'&&SEV[a.u].rank!==SEV[b.u].rank)return SEV[a.u].rank-SEV[b.u].rank;
+    return dist(a)-dist(b);
+  });
+  $('#list').innerHTML=arr.length?arr.map(function(i){
+    return '<li><button type="button" class="row'+(i.id===state.sel?' on':'')+'" data-id="'+i.id+'"><span class="dotc '+SEV[i.u].c+'"></span><span class="row-main"><b>'+esc(i.species)+'</b><span class="row-note">'+esc(i.note)+'</span></span><span class="row-meta">'+fmtKm(dist(i))+' '+bearing(i.x,i.y)+'<br>'+(i.status>=3?'Rescued':STEPS[i.status])+'</span></button></li>';
+  }).join(''):'<li class="hint">No reports in this filter.</li>';
+}
+function renderRadarTab(){renderStats();drawRadars();renderSelected();renderList()}
+function select(id,scroll){state.sel=id;drawRadars();renderSelected();renderList();if(scroll)$('#selected').scrollIntoView({block:'nearest'})}
+
+$('#radar').addEventListener('click',function(e){var p=e.target.closest('.pin');if(p)select(+p.dataset.id)});
+$('#radar').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var p=e.target.closest('.pin');if(p){e.preventDefault();select(+p.dataset.id)}}});
+$('#list').addEventListener('click',function(e){var b=e.target.closest('.row');if(b)select(+b.dataset.id,true)});
+$('#filters').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;state.filter=b.dataset.f;[].forEach.call($('#filters').children,function(c){c.setAttribute('aria-pressed',c===b)});renderList()});
+$('#selected').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var i=incidents.find(function(x){return x.id===state.sel});if(!i)return;
+  if(b.dataset.act==='confirm'){i.confirmed=true;i.reports++;toast('Confirmation added. Rescuers now see '+i.reports+' reports.')}
+  if(b.dataset.act==='advance'){
+    if(i.status===0){i.by='You (verified)';i.status=1;toast('Claimed. Other rescuers now see this pin as taken.')}
+    else if(i.status===1){i.status=2;toast('On the way. The reporter can follow your progress.')}
+    else if(i.status===2){i.status=3;toast('Marked rescued. Thank you.')}
+  }
+  renderRadarTab();
+});
+document.querySelector('.seg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;state.role=b.dataset.role;
+  [].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-pressed',x===b)});
+  toast(state.role==='rescuer'?'Rescuer mode: urgent alerts first, with claim actions.':'Citizen mode: nearest alerts first.');
+  renderRadarTab();
+});
+
+/* ---------- tabs ---------- */
+document.querySelector('.tabbar').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;state.tab=b.dataset.tab;
+  [].forEach.call(document.querySelectorAll('.tabbar button'),function(x){x.setAttribute('aria-selected',x===b)});
+  ['radar','report','adopt','care'].forEach(function(t){$('#tab-'+t).hidden=t!==state.tab});
+});
+function goRadar(){document.querySelector('.tabbar [data-tab="radar"]').click()}
+
+/* ---------- report ---------- */
+function renderLoc(){
+  var o=$('#locOut');
+  if(!draft.loc){o.textContent='No location yet. Tap the radar.';return}
+  var c=coords(draft.loc.x,draft.loc.y), d=Math.hypot(draft.loc.x,draft.loc.y);
+  o.textContent=c.lat.toFixed(5)+'° N, '+c.lng.toFixed(5)+'° E · '+(d<0.05?'at your position':fmtKm(d)+' '+bearing(draft.loc.x,draft.loc.y));
+}
+function setLoc(x,y){draft.loc={x:x,y:y};renderLoc();$('#placeMap').innerHTML=radarMarkup({draft:draft.loc})}
+$('#placeMap').addEventListener('click',function(e){
+  var svg=this,pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  var p=pt.matrixTransform(svg.getScreenCTM().inverse()),x=p.x/S,y=-p.y/S;
+  if(Math.hypot(x,y)>R){toast('That is outside the 5 km radar.');return}
+  var near=active().map(function(i){return {i:i,d:Math.hypot(i.x-x,i.y-y)}}).sort(function(a,b){return a.d-b.d})[0];
+  if(near&&near.d<=0.3){setLoc(near.i.x,near.i.y);toast('Snapped to an open alert nearby. Sending will add your confirmation to it.');return}
+  setLoc(x,y);
+});
+$('#gps').addEventListener('click',function(){setLoc((Math.random()-.5)*0.02,(Math.random()-.5)*0.02);toast('GPS locked at the demo position (±12 m).')});
+$('#photo').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;var fr=new FileReader();
+  fr.onload=function(){var img=new Image();img.onload=function(){
+    var s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);draft.photo=c.toDataURL('image/jpeg',.72);
+    var p=$('#photoPrev');p.src=draft.photo;p.hidden=false};img.src=fr.result};
+  fr.readAsDataURL(f);
+});
+$('#send').addEventListener('click',function(){
+  var u=(document.querySelector('input[name="urg"]:checked')||{}).value;
+  var sp=document.querySelector('input[name="sp"]:checked').value;
+  if(!draft.loc){toast('Drop a pin on the radar or lock your GPS first.');return}
+  if(!u){toast('Choose how urgent it is.');return}
+  var x=draft.loc.x,y=draft.loc.y;
+  var near=active().map(function(i){return {i:i,d:Math.hypot(i.x-x,i.y-y)}}).sort(function(a,b){return a.d-b.d})[0];
+  var id;
+  if(near&&near.d<=0.05){
+    var i=near.i;i.reports++;if(SEV[u].rank<SEV[i.u].rank)i.u=u;if(draft.photo&&!i.photo)i.photo=draft.photo;id=i.id;
+    toast('Merged with an open alert '+Math.round(near.d*1000)+' m away. Rescuers now see '+i.reports+' confirmations.');
+  }else{
+    id=Date.now();
+    incidents.push({id:id,x:x,y:y,u:u,species:sp,note:($('#note').value.trim()||'No details added.'),status:0,reports:1,t:Date.now(),photo:draft.photo,by:null,confirmed:true});
+    var n=rescuers.filter(function(r){return Math.hypot(r.x-x,r.y-y)<=R}).length;
+    toast('Alert sent to '+n+' verified rescuers within 5 km.');
+  }
+  draft={loc:null,photo:null};
+  [].forEach.call(document.querySelectorAll('input[name="urg"]'),function(r){r.checked=false});
+  document.querySelector('input[name="sp"][value="Dog"]').checked=true;
+  $('#note').value='';$('#photo').value='';$('#photoPrev').hidden=true;renderLoc();
+  state.filter='all';[].forEach.call($('#filters').children,function(c){c.setAttribute('aria-pressed',c.dataset.f==='all')});
+  goRadar();renderRadarTab();select(id,true);
+});
+
+/* ---------- adopt ---------- */
+function renderPets(){
+  var arr=animals.filter(function(a){return (state.petSp==='all'||a.sp===state.petSp)&&(!state.vaxOnly||a.vax.length)}).sort(function(a,b){return a.km-b.km});
+  $('#pets').innerHTML=arr.length?arr.map(function(a){
+    var r=state.reqs[a.id];
+    var b='<span class="badge '+(a.vax.length?'ok':'warn')+'">'+(a.vax.length?'Vaccinated':'Vaccination due')+'</span>';
+    if(a.vax.length)b+='<span class="badge">'+esc(a.vax.join(' · '))+'</span>';
+    if(a.ster)b+='<span class="badge">Sterilised</span>';
+    var btns='';
+    if(!a.fosterOnly)btns+='<button type="button" class="btn '+(r==='adopt'?'btn-ghost':'btn-primary')+'" data-pet="'+a.id+'" data-kind="adopt">'+(r==='adopt'?'Request sent':'Adopt')+'</button>';
+    btns+='<button type="button" class="btn btn-ghost" data-pet="'+a.id+'" data-kind="foster">'+(r==='foster'?'Foster request sent':'Foster')+'</button>';
+    return '<article class="pet"><div class="av" style="background:'+a.col+'" aria-hidden="true">'+esc(a.name[0])+'</div><div style="min-width:0"><h3>'+esc(a.name)+'<small>'+esc(a.sp)+' · '+esc(a.age)+' · '+esc(a.sex)+'</small></h3><p>'+esc(a.note)+'<br>'+esc(a.shelter)+' · '+fmtKm(a.km)+' away</p><div class="badges">'+b+'</div><div class="acts">'+btns+'</div></div></article>';
+  }).join(''):'<p class="hint">No animals match these filters.</p>';
+}
+$('#petFilters').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;state.petSp=b.dataset.s;[].forEach.call($('#petFilters').children,function(c){c.setAttribute('aria-pressed',c===b)});renderPets()});
+$('#vaxOnly').addEventListener('change',function(){state.vaxOnly=this.checked;renderPets()});
+$('#pets').addEventListener('click',function(e){
+  var b=e.target.closest('[data-pet]');if(!b)return;var id=b.dataset.pet,k=b.dataset.kind,a=animals.find(function(x){return x.id===id});
+  if(state.reqs[id]===k){delete state.reqs[id];toast('Request withdrawn.')}
+  else{state.reqs[id]=k;toast((k==='adopt'?'Adoption':'Foster')+' request sent to '+a.shelter+'. They will review it.')}
+  renderPets();
+});
+
+/* ---------- care network: vets and shelters (demo data) ---------- */
+var places=[
+ {id:'v1',type:'vet',name:'Greenfield Animal Hospital',x:0.7,y:0.9,open24:true,hours:'Open 24 hours',services:['Emergency care','X-ray','Surgery'],rescue:true,note:'Treats rescue cases first and bills the NGO fund.'},
+ {id:'v2',type:'vet',name:'Lakeside Pet Clinic',x:-2.0,y:1.1,open24:false,hours:'9 am to 8 pm',services:['Vaccination','Sterilisation','Check-ups'],rescue:true,note:'Runs a low-cost vaccination slot for rescued animals.'},
+ {id:'v3',type:'vet',name:'City Veterinary Dispensary',x:1.9,y:-2.0,open24:false,hours:'9 am to 5 pm',services:['Anti-rabies shots','Sterilisation drives'],rescue:true,note:'Municipal clinic, free for stray animals.'},
+ {id:'v4',type:'vet',name:'PawCare Emergency Vets',x:-1.0,y:-2.2,open24:true,hours:'Open 24 hours',services:['Emergency care','ICU','Animal ambulance'],rescue:false,note:'Night and weekend emergencies.'},
+ {id:'s1',type:'shelter',name:'Paws Haven',x:-0.8,y:0.9,beds:42,cap:60,focus:'Dogs',needs:['Volunteers','Dog food'],note:'Community shelter with an on-site vet visit twice a week.'},
+ {id:'s2',type:'shelter',name:'Whisker Lane Rescue',x:2.0,y:-1.96,beds:28,cap:30,focus:'Cats',needs:['Foster homes'],note:'Almost full. Fosters free up space for new rescues.'},
+ {id:'s3',type:'shelter',name:'Second Chance Trust',x:-2.9,y:2.9,beds:55,cap:60,focus:'Dogs and cats',needs:['Donations','Foster homes'],note:'Takes in animals from road accidents after treatment.'}
+];
+function nearestVet(i){
+  var c=places.filter(function(p){return p.type==='vet'&&(i.u!=='critical'||p.open24)}).map(function(p){return {p:p,d:Math.hypot(p.x-i.x,p.y-i.y)}}).sort(function(a,b){return a.d-b.d});
+  return c[0];
+}
+function renderCare(){
+  var arr=places.filter(function(p){return state.care==='all'||p.type===state.care}).sort(function(a,b){return dist(a)-dist(b)});
+  $('#care').innerHTML=arr.map(function(p){
+    var isVet=p.type==='vet', b='', btns='', mid='';
+    if(isVet){
+      b+='<span class="badge '+(p.open24?'ok':'')+'">'+esc(p.hours)+'</span>';
+      p.services.forEach(function(s){b+='<span class="badge">'+esc(s)+'</span>'});
+      if(p.rescue)b+='<span class="badge ok">Accepts rescue cases</span>';
+      btns='<button type="button" class="btn btn-ghost" data-care="notify" data-id="'+p.id+'">Notify clinic</button>';
+    }else{
+      var pct=Math.round(p.beds/p.cap*100);
+      mid='<div class="cap"><div class="cap-top"><span>'+p.beds+' of '+p.cap+' beds used</span><span>'+pct+'%</span></div><div class="bar"><i class="'+(pct>=90?'full':'')+'" style="width:'+pct+'%"></i></div></div>';
+      b+='<span class="badge">'+esc(p.focus)+'</span>';
+      p.needs.forEach(function(n){b+='<span class="badge warn">Needs: '+esc(n)+'</span>'});
+      var v=state.reqs['vol-'+p.id], f=state.reqs['fos-'+p.id];
+      btns='<button type="button" class="btn '+(v?'btn-ghost':'btn-primary')+'" data-care="vol" data-id="'+p.id+'">'+(v?'Volunteer offer sent':'Offer to volunteer')+'</button><button type="button" class="btn btn-ghost" data-care="fos" data-id="'+p.id+'">'+(f?'Foster offer sent':'Offer to foster')+'</button>';
+    }
+    return '<article class="pet"><div class="av" style="background:'+(isVet?'#0F766E':'#B4540A')+'" aria-hidden="true">'+(isVet?'+':'S')+'</div><div style="min-width:0"><h3>'+esc(p.name)+'<small>'+(isVet?'Veterinary':'Rescue shelter')+' · '+fmtKm(dist(p))+' '+bearing(p.x,p.y)+'</small></h3><p>'+esc(p.note)+'</p>'+mid+'<div class="badges">'+b+'</div><div class="acts">'+btns+'</div></div></article>';
+  }).join('');
+}
+$('#careFilters').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;state.care=b.dataset.k;[].forEach.call($('#careFilters').children,function(c){c.setAttribute('aria-pressed',c===b)});renderCare()});
+$('#care').addEventListener('click',function(e){
+  var b=e.target.closest('[data-care]');if(!b)return;var p=places.find(function(x){return x.id===b.dataset.id}),k=b.dataset.care;
+  if(k==='notify'){toast(p.name+' notified (demo). In the live app the clinic receives the pin, photo and arrival time.');return}
+  var key=(k==='vol'?'vol-':'fos-')+p.id;
+  if(state.reqs[key]){delete state.reqs[key];toast('Offer withdrawn.')}else{state.reqs[key]=true;toast((k==='vol'?'Volunteer':'Foster')+' offer sent to '+p.name+'.')}
+  renderCare();
+});
+
+/* ---------- init ---------- */
+renderRadarTab();renderLoc();renderPets();renderCare();
+state.sel=1;select(1);
+setInterval(function(){renderSelected()},30000);
+})();
+</script>
